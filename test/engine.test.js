@@ -40,6 +40,16 @@ test("CSV rejects unknown positions instead of creating unusable rankings", () =
   );
 });
 
+test("CSV rejects missing or non-finite projections instead of defaulting to zero", () => {
+  for (const value of ["", "Infinity", "-Infinity", "1e309", "not-a-number"]) {
+    assert.throws(
+      () => E.parseCsv(`name,pos,proj\nTest Player,WR,${value}`),
+      /projection.*finite number/i
+    );
+  }
+  assert.strictEqual(E.parseCsv("name,pos,proj\nZero Player,WR,0")[0].proj, 0);
+});
+
 test("snake pick numbers for first and middle slots", () => {
   assert.deepStrictEqual(E.myPicks({ teams: 10, slot: 1, rounds: 4 }), [1, 20, 21, 40]);
   assert.deepStrictEqual(E.myPicks({ teams: 10, slot: 3, rounds: 3 }), [3, 18, 23]);
