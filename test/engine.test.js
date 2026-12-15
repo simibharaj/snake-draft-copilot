@@ -24,6 +24,13 @@ test("CSV without required columns throws a clear error", () => {
   assert.throws(() => E.parseCsv("name,team\nA,B"), /name, pos and proj/);
 });
 
+test("CSV rejects unknown positions instead of creating unusable rankings", () => {
+  assert.throws(
+    () => E.parseCsv("name,pos,proj\nMystery Player,ZQB,10"),
+    /position.*QB.*RB.*WR.*TE.*K.*DST/i
+  );
+});
+
 test("snake pick numbers for first and middle slots", () => {
   assert.deepStrictEqual(E.myPicks({ teams: 10, slot: 1, rounds: 4 }), [1, 20, 21, 40]);
   assert.deepStrictEqual(E.myPicks({ teams: 10, slot: 3, rounds: 3 }), [3, 18, 23]);

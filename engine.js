@@ -89,10 +89,14 @@
       const c = split(line);
       const name = c[col.name];
       if (!name) continue;
+      const pos = normalizePos(c[col.pos]);
+      if (!POSITIONS.includes(pos)) {
+        throw new Error(`CSV position must be one of: ${POSITIONS.join(", ")}.`);
+      }
       const num = (i) => (i >= 0 && c[i] !== "" && !isNaN(+c[i]) ? +c[i] : null);
       players.push({
         name,
-        pos: normalizePos(c[col.pos]),
+        pos,
         team: col.team >= 0 ? c[col.team] : "",
         bye: num(col.bye),
         adp: num(col.adp),
