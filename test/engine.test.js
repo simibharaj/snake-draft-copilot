@@ -20,6 +20,15 @@ test("CSV with headers in a different order and quoted names", () => {
   assert.deepStrictEqual(out.map((p) => [p.name, p.pos, p.proj]), [["Doe, Jane", "WR", 201.5], ["Sam Roe", "DST", 99]]);
 });
 
+test("CSV preserves escaped quotes and rejects unterminated quoted fields", () => {
+  const parsed = E.parseCsv('name,pos,proj\n"Jane ""JJ"" Doe",WR,100');
+  assert.strictEqual(parsed[0].name, 'Jane "JJ" Doe');
+  assert.throws(
+    () => E.parseCsv('name,pos,proj\n"Jane Doe,WR,100'),
+    /unterminated quoted field/i
+  );
+});
+
 test("CSV without required columns throws a clear error", () => {
   assert.throws(() => E.parseCsv("name,team\nA,B"), /name, pos and proj/);
 });

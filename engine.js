@@ -61,14 +61,44 @@
     if (!lines.length) return [];
     const split = (line) => {
       const out = [];
-      let cur = "", q = false;
-      for (const ch of line) {
-        if (ch === '"') q = !q;
-        else if (ch === "," && !q) { out.push(cur); cur = ""; }
-        else cur += ch;
+      let cur = "";
+      let quoted = false;
+      let closedQuote = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (quoted) {
+          if (ch !== '"') {
+            cur += ch;
+          } else if (line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            quoted = false;
+            closedQuote = true;
+          }
+          continue;
+        }
+        if (ch === ",") {
+          out.push(cur.trim());
+          cur = "";
+          closedQuote = false;
+          continue;
+        }
+        if (ch === '"') {
+          if (cur.trim() !== "") throw new Error("CSV quote must start a field.");
+          cur = "";
+          quoted = true;
+          closedQuote = false;
+          continue;
+        }
+        if (closedQuote && !/\s/.test(ch)) {
+          throw new Error("CSV has unexpected text after a quoted field.");
+        }
+        cur += ch;
       }
-      out.push(cur);
-      return out.map((c) => c.trim());
+      if (quoted) throw new Error("CSV has an unterminated quoted field.");
+      out.push(cur.trim());
+      return out;
     };
     const head = split(lines[0]).map((h) => h.toLowerCase());
     const idx = (names) => head.findIndex((h) => names.includes(h));
