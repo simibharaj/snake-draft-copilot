@@ -176,3 +176,11 @@ test("name matching ignores Latin diacritics", () => {
   const list = [P("José Álvarez", "RB")];
   assert.deepStrictEqual(E.matchNames("Jose Alvarez was drafted", list), ["José Álvarez"]);
 });
+
+
+test("queue builder treats zero as an empty queue and rejects invalid sizes", () => {
+  assert.deepStrictEqual(E.buildQueue(state(), league, 0), []);
+  for (const size of [-1, 1.5, NaN, Infinity]) {
+    assert.throws(() => E.buildQueue(state(), league, size), /non-negative integer/i);
+  }
+});

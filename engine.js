@@ -272,7 +272,10 @@
   // Ordered list you can paste into the ESPN (or any) queue.
   function buildQueue(state, league, size) {
     const ev = evaluate(state, league);
-    const n = size || 15;
+    const n = size === undefined ? 15 : size;
+    if (!Number.isInteger(n) || n < 0) {
+      throw new RangeError("queue size must be a non-negative integer.");
+    }
     return ev.ranked.slice(0, n).map((r, i) => i + 1 + ". " + r.player.name + " (" + r.player.pos + ")");
   }
 
