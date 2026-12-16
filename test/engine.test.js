@@ -156,3 +156,17 @@ test("CSV parser accepts a UTF-8 byte-order mark before the header", () => {
   assert.strictEqual(parsed[0].name, "Jose Alvarez");
   assert.strictEqual(parsed[0].pos, "RB");
 });
+
+
+test("CSV rejects invalid or non-finite optional bye and ADP values", () => {
+  for (const row of [
+    ["Player,WR,120,Infinity,20", /bye.*finite number/i],
+    ["Player,WR,120,7,1e309", /ADP.*finite number/i],
+    ["Player,WR,120,not-a-week,20", /bye.*finite number/i],
+  ]) {
+    assert.throws(() => E.parseCsv(`name,pos,proj,bye,adp\n${row[0]}`), row[1]);
+  }
+  const parsed = E.parseCsv("name,pos,proj,bye,adp\nPlayer,WR,120,7,20");
+  assert.strictEqual(parsed[0].bye, 7);
+  assert.strictEqual(parsed[0].adp, 20);
+});

@@ -124,7 +124,12 @@
       if (!POSITIONS.includes(pos)) {
         throw new Error(`CSV position must be one of: ${POSITIONS.join(", ")}.`);
       }
-      const num = (i) => (i >= 0 && c[i] !== "" && !isNaN(+c[i]) ? +c[i] : null);
+      const num = (i, label) => {
+        if (i < 0 || c[i] === "") return null;
+        const value = Number(c[i]);
+        if (!Number.isFinite(value)) throw new Error(`CSV ${label} must be a finite number.`);
+        return value;
+      };
       const projection = Number(c[col.proj]);
       if (c[col.proj] === "" || !Number.isFinite(projection)) {
         throw new Error("CSV projection must be a finite number.");
@@ -133,8 +138,8 @@
         name,
         pos,
         team: col.team >= 0 ? c[col.team] : "",
-        bye: num(col.bye),
-        adp: num(col.adp),
+        bye: num(col.bye, "bye"),
+        adp: num(col.adp, "ADP"),
         proj: projection,
         status: col.status >= 0 ? String(c[col.status] || "").toUpperCase() : "",
       });
