@@ -149,3 +149,10 @@ test("full simulated drafts from every slot produce a balanced roster", () => {
     assert.strictEqual(c.DST, 1, "DST slot " + slot);
   }
 });
+
+
+test("CSV parser accepts a UTF-8 byte-order mark before the header", () => {
+  const parsed = E.parseCsv("\uFEFFname,pos,proj\nJose Alvarez,RB,120");
+  assert.strictEqual(parsed[0].name, "Jose Alvarez");
+  assert.strictEqual(parsed[0].pos, "RB");
+});

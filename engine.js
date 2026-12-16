@@ -57,7 +57,8 @@
   // Accepts headers in any order. Recognised (case-insensitive): name/player, pos/position,
   // team, bye, adp, proj/projection/points, status/injury.
   function parseCsv(text) {
-    const lines = String(text || "").split(/\r?\n/).filter((l) => l.trim());
+    const source = String(text || "").replace(/^\uFEFF/, "");
+    const lines = source.split(/\r?\n/).filter((l) => l.trim());
     if (!lines.length) return [];
     const split = (line) => {
       const out = [];
