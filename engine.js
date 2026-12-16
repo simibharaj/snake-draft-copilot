@@ -30,6 +30,8 @@
   // ---------- small helpers ----------
   function normalizeName(s) {
     return String(s || "")
+      .normalize("NFKD")
+      .replace(/\p{Diacritic}/gu, "")
       .toLowerCase()
       .replace(/[.'’`-]/g, "")
       .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "")

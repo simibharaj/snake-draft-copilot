@@ -170,3 +170,9 @@ test("CSV rejects invalid or non-finite optional bye and ADP values", () => {
   assert.strictEqual(parsed[0].bye, 7);
   assert.strictEqual(parsed[0].adp, 20);
 });
+
+
+test("name matching ignores Latin diacritics", () => {
+  const list = [P("José Álvarez", "RB")];
+  assert.deepStrictEqual(E.matchNames("Jose Alvarez was drafted", list), ["José Álvarez"]);
+});
